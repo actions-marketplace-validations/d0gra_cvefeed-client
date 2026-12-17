@@ -29,7 +29,7 @@ point it at a lockfile and it gives you the short worklist — the packages wher
 someone has actually written exploit code — with the version to move to.
 
 ```bash
-export CVEFEED_API_KEY=cvf_live_...   # free: https://cve.zerocrew.in/mcp?show=keys
+export CVEFEED_API_KEY=cvf_live_...   # free: https://cve.zerocrew.in/account/keys
 npx github:d0gra/cvefeed-client check
 ```
 
@@ -73,7 +73,7 @@ package-lock.json: checked 612 packages — 2 with known exploit code, 9 vulnera
 ## Quick start
 
 You need a free API key: sign in with GitHub at
-[cve.zerocrew.in/mcp](https://cve.zerocrew.in/mcp?show=keys), give the key a
+[cve.zerocrew.in/account/keys](https://cve.zerocrew.in/account/keys), give the key a
 name (say `laptop` or `github-actions`), and copy it. It is shown once.
 
 ```bash
@@ -102,7 +102,19 @@ saved scan.
 | `--only-exploitable` | hide packages with no known exploit |
 | `--include-clean` | also list packages with no advisories |
 | `--json` | print the service's raw answer |
+| `--project <name>` | the project to save under (or `CVEFEED_PROJECT`); see below |
 | `--api <url>` | service address (or `CVEFEED_API`) |
+
+### Project names
+
+Each check is filed under a project in your dashboard, and compared with the
+last check of the same project. With no `--project`, the name is the
+repository and the lockfile's path in it, such as
+`acme/web/package-lock.json`, so every lockfile of every repository is its own
+project. The repository, branch, commit and a link to the run are read from the
+CI's own variables in GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure
+Pipelines, CircleCI, Jenkins and Buildkite, and from the local git checkout
+anywhere else.
 
 `CVEFEED_API_KEY` is required. A missing key, or one that was revoked, exits
 `2` with a link to where to make a new one.
@@ -130,6 +142,7 @@ Findings are written to the job summary, with a link to the saved scan.
 | `files` | all lockfiles found | space-separated paths |
 | `fail-on` | `exploit` | `exploit`, `any` or `none` |
 | `api-key` | **required** | your CVEfeed API key, from a secret |
+| `project` | the repository and path | project name in the dashboard |
 | `api-url` | `https://cve.zerocrew.in` | |
 
 ## Library
@@ -171,12 +184,15 @@ that has a public exploit?"*
 
 Your lockfile's contents go to the CVEfeed service so it can be checked. No
 source code is read or sent, and the lockfile is not stored: your history keeps
-the findings (vulnerable packages, advisories, fixes) and the file's path.
+the findings (vulnerable packages, advisories, fixes), the project name, and
+where the run came from: the CI system, repository, branch, commit and a link
+to the run. Credentials embedded in a git remote address are dropped before
+anything is sent. Set `--project` to name the project yourself.
 
 Checks run on your account's hourly allowance, the same one the website and
 the MCP server use, so a key adds a way in, not a second budget. An account
 holds three active keys; revoke one at
-[cve.zerocrew.in/mcp](https://cve.zerocrew.in/mcp?show=keys) and anything
+[cve.zerocrew.in/account/keys](https://cve.zerocrew.in/account/keys) and anything
 using it stops within a minute.
 
 ## This repo and the service

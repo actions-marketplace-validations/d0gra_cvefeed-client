@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, appendFileSync } from 'node:fs';
-import { DEFAULT_API, MANIFESTS, checkManifest, keyPage, shouldFail, format, markdown } from '../src/index.js';
+import { DEFAULT_API, MANIFESTS, checkManifest, ciContext, keyPage, shouldFail, format, markdown } from '../src/index.js';
 
 const HELP = `cvefeed — check dependencies, exploitable ones first
 
@@ -14,12 +14,19 @@ Options:
   --only-exploitable            hide packages with no known exploit
   --include-clean               list packages with no advisories
   --json                        print the raw answer
+  --project <name>              the project to save under (default: the repository
+                                and the lockfile's path, e.g. acme/web/package-lock.json)
   --api <url>                   service address (default ${DEFAULT_API})
   -h, --help
 
 Environment:
   CVEFEED_API_KEY  required. Create one at ${keyPage(DEFAULT_API)}
   CVEFEED_API      service address, as --api
+  CVEFEED_PROJECT  project name, as --project
+
+  In GitHub Actions, GitLab CI, Bitbucket, Azure Pipelines, CircleCI, Jenkins
+  and Buildkite the repository, branch, commit and a link to the run are read
+  from the CI's own variables; elsewhere from the local git checkout.
 
 Exit codes: 0 ok, 1 findings at the --fail-on level, 2 could not check.`;
 
@@ -34,6 +41,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--fail-on') failOn = args[++i];
   else if (a === '--api') opts.api = args[++i];
+  else if (a === '--project') opts.project = args[++i];
   else if (a === '--json') json = true;
   else if (a === '--only-exploitable') opts.onlyExploitable = true;
   else if (a === '--include-clean') opts.includeClean = true;
@@ -54,11 +62,18 @@ if (!opts.apiKey) {
 const targets = files.length ? files : MANIFESTS.filter((f) => existsSync(f));
 if (!targets.length) { console.error('No lockfile found. Pass a file, e.g. cvefeed check package-lock.json'); process.exit(2); }
 
+// Read once: every file in this run comes from the same checkout and build.
+opts.ci = ciContext();
+const named = (opts.project ?? process.env.CVEFEED_PROJECT ?? '').trim();
+
 let code = 0;
 const results = {};
 for (const file of targets) {
   try {
-    const r = await checkManifest(file, opts);
+    // One name for several lockfiles would file an npm check and a pip check
+    // as runs of one project; each keeps its path under the name instead.
+    const project = named && targets.length > 1 ? `${named}/${file.replace(/^\.\//, '')}` : named;
+    const r = await checkManifest(file, { ...opts, project: project || undefined });
     results[file] = r;
     if (!json) console.log(format(file, r, opts));
     if (r.osv && r.osv.ok === false) code = Math.max(code, 2);

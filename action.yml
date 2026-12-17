@@ -10,9 +10,14 @@ inputs:
     default: exploit
   api-key:
     description: >-
-      Required. A CVEfeed API key from https://cve.zerocrew.in/mcp?show=keys, passed from the repository
+      Required. A CVEfeed API key from https://cve.zerocrew.in/account/keys, passed from the repository
       secret CVEFEED_API_KEY. Every run is saved to that account's scan history.
     required: true
+  project:
+    description: >-
+      Project name in the dashboard. Empty means the repository and the lockfile's path,
+      e.g. acme/web/package-lock.json, read from the run automatically.
+    default: ''
   api-url:
     description: Service address
     default: https://cve.zerocrew.in
@@ -27,4 +32,5 @@ runs:
         CVEFEED_API: ${{ inputs.api-url }}
         FILES: ${{ inputs.files }}
         FAIL_ON: ${{ inputs.fail-on }}
+        CVEFEED_PROJECT: ${{ inputs.project }}
       run: node "$GITHUB_ACTION_PATH/bin/cvefeed.js" check $FILES --fail-on "$FAIL_ON"
