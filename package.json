@@ -1,6 +1,6 @@
 {
   "name": "cvefeed-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "CLI and GitHub Action for CVEfeed: check a lockfile and get the packages with real exploit code first.",
   "type": "module",
   "bin": { "cvefeed": "bin/cvefeed.js" },

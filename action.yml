@@ -9,8 +9,10 @@ inputs:
     description: exploit (default), any or none
     default: exploit
   api-key:
-    description: Optional CVEfeed token, for a per-account rate budget. Pass it from a secret.
-    default: ''
+    description: >-
+      Required. A CVEfeed API key from https://cve.zerocrew.in/mcp?show=keys, passed from the repository
+      secret CVEFEED_API_KEY. Every run is saved to that account's scan history.
+    required: true
   api-url:
     description: Service address
     default: https://cve.zerocrew.in

@@ -29,6 +29,7 @@ point it at a lockfile and it gives you the short worklist — the packages wher
 someone has actually written exploit code — with the version to move to.
 
 ```bash
+export CVEFEED_API_KEY=cvf_live_...   # free: https://cve.zerocrew.in/mcp?show=keys
 npx github:d0gra/cvefeed-client check
 ```
 
@@ -59,6 +60,10 @@ package-lock.json: checked 612 packages — 2 with known exploit code, 9 vulnera
 - **Honest about failure** — if the advisory source cannot be reached the run
   exits `2`, never a green tick. An empty result means no advisory is known
   for that exact version, not that the package is safe.
+- **Every run is kept** — each check lands in your scan history on
+  [cve.zerocrew.in/dependencies](https://cve.zerocrew.in/dependencies), with
+  where it ran (laptop, CI) and the key that ran it, so last Tuesday's CI
+  result is one click away. Findings only: never the lockfile itself.
 - **Zero dependencies** — a few small files and nothing to audit in the thing
   that audits.
 - **Works for agents too** — the same service speaks MCP, so Claude and other
@@ -66,7 +71,12 @@ package-lock.json: checked 612 packages — 2 with known exploit code, 9 vulnera
 
 ## Quick start
 
+You need a free API key: sign in with GitHub at
+[cve.zerocrew.in/mcp](https://cve.zerocrew.in/mcp?show=keys), give the key a
+name (say `laptop` or `github-actions`), and copy it. It is shown once.
+
 ```bash
+export CVEFEED_API_KEY=cvf_live_...
 npx github:d0gra/cvefeed-client check                      # every lockfile in this directory
 npx github:d0gra/cvefeed-client check package-lock.json    # one file
 npx github:d0gra/cvefeed-client check --fail-on any        # fail on any vulnerability
@@ -78,7 +88,8 @@ Reads `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `package.json`,
 a manifest states ranges, which are coerced to their floor and flagged
 approximate.
 
-Needs Node 18.17 or later. No account, no install step.
+Needs Node 18.17 or later and no install step. Each run prints a link to the
+saved scan.
 
 ### Options
 
@@ -92,6 +103,9 @@ Needs Node 18.17 or later. No account, no install step.
 | `--json` | print the service's raw answer |
 | `--api <url>` | service address (or `CVEFEED_API`) |
 
+`CVEFEED_API_KEY` is required. A missing key, or one that was revoked, exits
+`2` with a link to where to make a new one.
+
 Exit codes: `0` ok · `1` findings at the `--fail-on` level · `2` could not check.
 
 ## GitHub Action
@@ -101,16 +115,20 @@ Exit codes: `0` ok · `1` findings at the `--fail-on` level · `2` could not che
 - uses: d0gra/cvefeed-client@v0
   with:
     fail-on: exploit
-    api-key: ${{ secrets.CVEFEED_API_KEY }}   # optional
+    api-key: ${{ secrets.CVEFEED_API_KEY }}
 ```
 
-Findings are written to the job summary.
+Save the key as the repository secret `CVEFEED_API_KEY` (Settings → Secrets
+and variables → Actions). A key named after where it runs, such as
+`github-actions`, makes CI runs easy to pick out in your history.
+
+Findings are written to the job summary, with a link to the saved scan.
 
 | Input | Default | |
 | --- | --- | --- |
 | `files` | all lockfiles found | space-separated paths |
 | `fail-on` | `exploit` | `exploit`, `any` or `none` |
-| `api-key` | none | a CVEfeed token, for a per-account rate budget |
+| `api-key` | **required** | your CVEfeed API key, from a secret |
 | `api-url` | `https://cve.zerocrew.in` | |
 
 ## Library
@@ -118,7 +136,7 @@ Findings are written to the job summary.
 ```js
 import { checkManifest, shouldFail } from 'cvefeed-client';
 
-const result = await checkManifest('package-lock.json');
+const result = await checkManifest('package-lock.json', { apiKey: process.env.CVEFEED_API_KEY });
 console.log(result.patchFirst);
 if (shouldFail(result, 'exploit')) process.exitCode = 1;
 ```
@@ -151,8 +169,14 @@ that has a public exploit?"*
 ## What it sends
 
 Your lockfile's contents go to the CVEfeed service so it can be checked. No
-source code is read or sent. Calls without a key are limited per IP address;
-with a key, per account.
+source code is read or sent, and the lockfile is not stored: your history keeps
+the findings (vulnerable packages, advisories, fixes) and the file's path.
+
+Checks run on your account's hourly allowance, the same one the website and
+the MCP server use, so a key adds a way in, not a second budget. An account
+holds three active keys; revoke one at
+[cve.zerocrew.in/mcp](https://cve.zerocrew.in/mcp?show=keys) and anything
+using it stops within a minute.
 
 ## This repo and the service
 
