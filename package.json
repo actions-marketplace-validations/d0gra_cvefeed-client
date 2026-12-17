@@ -1,0 +1,15 @@
+{
+  "name": "cvefeed-client",
+  "version": "0.1.0",
+  "description": "CLI and GitHub Action for CVEfeed: check a lockfile and get the packages with real exploit code first.",
+  "type": "module",
+  "bin": { "cvefeed": "bin/cvefeed.js" },
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "files": ["bin", "src", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.17" },
+  "scripts": { "test": "node test/client.mjs" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/d0gra/cvefeed-client.git" },
+  "keywords": ["cve", "vulnerability", "exploit", "dependencies", "mcp", "security"]
+}

@@ -1,0 +1,28 @@
+name: CVEfeed dependency check
+description: Check lockfiles and fail the build when a dependency has known exploit code.
+branding: { icon: shield, color: orange }
+inputs:
+  files:
+    description: Space-separated lockfiles. Empty means every lockfile in the working directory.
+    default: ''
+  fail-on:
+    description: exploit (default), any or none
+    default: exploit
+  api-key:
+    description: Optional CVEfeed token, for a per-account rate budget. Pass it from a secret.
+    default: ''
+  api-url:
+    description: Service address
+    default: https://cve.zerocrew.in
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: '20' }
+    - shell: bash
+      env:
+        CVEFEED_API_KEY: ${{ inputs.api-key }}
+        CVEFEED_API: ${{ inputs.api-url }}
+        FILES: ${{ inputs.files }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: node "$GITHUB_ACTION_PATH/bin/cvefeed.js" check $FILES --fail-on "$FAIL_ON"
