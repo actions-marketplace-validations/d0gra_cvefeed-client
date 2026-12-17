@@ -60,10 +60,11 @@ package-lock.json: checked 612 packages — 2 with known exploit code, 9 vulnera
 - **Honest about failure** — if the advisory source cannot be reached the run
   exits `2`, never a green tick. An empty result means no advisory is known
   for that exact version, not that the package is safe.
-- **Every run is kept** — each check lands in your scan history on
-  [cve.zerocrew.in/dependencies](https://cve.zerocrew.in/dependencies), with
-  where it ran (laptop, CI) and the key that ran it, so last Tuesday's CI
-  result is one click away. Findings only: never the lockfile itself.
+- **Every run is kept, and compared** — each check lands in
+  [Scans](https://cve.zerocrew.in/scans): what is exposed across all your
+  lockfiles right now, a 30-day trend, and for each run what is *new* and what
+  was *fixed* since the last run of that file — with where it ran (laptop, CI)
+  and the key that ran it. Findings only: never the lockfile itself.
 - **Zero dependencies** — a few small files and nothing to audit in the thing
   that audits.
 - **Works for agents too** — the same service speaks MCP, so Claude and other

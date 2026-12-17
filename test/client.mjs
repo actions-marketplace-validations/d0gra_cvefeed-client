@@ -40,7 +40,7 @@ assert.equal(seen.body.manifestType, 'package-lock.json');
 assert.ok(!seen.body.label.startsWith('/'), 'the history label is never an absolute path');
 assert.ok(shouldFail(r, 'exploit') && shouldFail(r, 'any') && !shouldFail(r, 'none'));
 assert.match(format(lock, r, { api }), /PATCH FIRST {2}lodash@4\.17\.15 -> 4\.17\.21/);
-assert.match(format(lock, r, { api }), /Saved to your scans: http:\/\/127\.0\.0\.1:\d+\/dependencies#scan=11111111-/);
+assert.match(format(lock, r, { api }), /Saved to your scans: http:\/\/127\.0\.0\.1:\d+\/scans\/11111111-/);
 assert.match(markdown(lock, r, { api }), /\[Open this scan in CVEfeed\]/);
 
 await assert.rejects(checkManifest(lock, { api }), (e) => e.code === 'key_required' && e.message.includes('/mcp?show=keys'));

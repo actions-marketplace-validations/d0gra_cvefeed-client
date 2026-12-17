@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, relative, isAbsolute } from 'node:path';
 
 export const DEFAULT_API = 'https://cve.zerocrew.in';
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 /** Lockfiles and manifests the service can read, best first. */
 export const MANIFESTS = [
@@ -15,7 +15,7 @@ export const MANIFESTS = [
 export const keyPage = (api = DEFAULT_API) => new URL('/mcp?show=keys', api).toString();
 
 /** A link to one saved scan in the portal. */
-export const scanUrl = (api, id) => new URL(`/dependencies#scan=${encodeURIComponent(id)}`, api).toString();
+export const scanUrl = (api, id) => new URL(`/scans/${encodeURIComponent(id)}`, api).toString();
 
 export class CheckError extends Error {
   constructor(message, { status, code } = {}) {
