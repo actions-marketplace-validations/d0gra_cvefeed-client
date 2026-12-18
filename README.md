@@ -186,8 +186,12 @@ Your lockfile's contents go to the CVEfeed service so it can be checked. No
 source code is read or sent, and the lockfile is not stored: your history keeps
 the findings (vulnerable packages, advisories, fixes), the project name, and
 where the run came from: the CI system, repository, branch, commit and a link
-to the run. Credentials embedded in a git remote address are dropped before
-anything is sent. Set `--project` to name the project yourself.
+to the run. The name and version of every package checked is kept as well only
+if you turn on the dependency inventory at
+[cve.zerocrew.in/scans/inventory](https://cve.zerocrew.in/scans/inventory); it
+is off unless you do, and turning it off deletes those lists. Credentials
+embedded in a git remote address are dropped before anything is sent. Set
+`--project` to name the project yourself.
 
 Checks run on your account's hourly allowance, the same one the website and
 the MCP server use, so a key adds a way in, not a second budget. An account
